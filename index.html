@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zanyarî - زانیاریا کوردستانێ و جیهانێ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-light: #f8fafc;
+            --card-light: #ffffff;
+            --text-light: #0f172a;
+            --bg-dark: #020617;
+            --card-dark: #0f172a;
+            --text-dark: #f8fafc;
+        }
+
+        body {
+            font-family: 'Noto Sans Arabic', sans-serif;
+            transition: background-color 0.5s ease, color 0.5s ease;
+            -webkit-font-smoothing: antialiased;
+            line-height: 1.8;
+        }
+
+        /* Mode Specific Colors */
+        body.light { 
+            background-color: var(--bg-light); 
+            color: var(--text-light); 
+        }
+        body.dark { 
+            background-color: var(--bg-dark); 
+            color: var(--text-dark); 
+        }
+
+        /* Search Input Text Color Logic */
+        body.light #searchQuery { color: #000000; }
+        body.dark #searchQuery { color: #ffffff; }
+        
+        /* Placeholder Colors */
+        body.light #searchQuery::placeholder { color: #64748b; }
+        body.dark #searchQuery::placeholder { color: #94a3b8; }
+
+        .glass-nav {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            background: rgba(255, 255, 255, 0.7);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .dark .glass-nav {
+            background: rgba(2, 6, 23, 0.7);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .main-card {
+            background: var(--card-light);
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+        }
+
+        .dark .main-card {
+            background: var(--card-dark);
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 20px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        .search-container {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid transparent;
+        }
+
+        .search-container:focus-within {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .loading-spinner {
+            border: 3px solid rgba(59, 130, 246, 0.1);
+            border-top: 3px solid #3b82f6;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            animation: spin 0.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .mic-active {
+            animation: mic-pulse 1.5s infinite;
+            background: #fee2e2 !important;
+            color: #ef4444 !important;
+        }
+        .dark .mic-active { background: #450a0a !important; }
+
+        @keyframes mic-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .fade-up {
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #resultText p {
+            margin-bottom: 1.5rem;
+            text-align: justify;
+        }
+
+        body.light #resultText { color: #1e293b; }
+        body.dark #resultText { color: #e2e8f0; }
+
+        #resultText strong {
+            color: #3b82f6;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="light min-h-screen">
+
+    <nav class="fixed top-0 w-full z-50 glass-nav px-6 py-4">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-500/20">
+                    <span class="text-white font-bold text-xl">Z</span>
+                </div>
+                <h1 class="text-xl font-bold tracking-tight">زانیاری<span class="text-blue-500 italic">.کورد</span></h1>
+            </div>
+            
+            <button onclick="toggleTheme()" class="w-11 h-11 flex items-center justify-center rounded-xl bg-gray-100 dark:bg-slate-800 transition-all hover:scale-105 active:scale-95 shadow-sm" id="themeBtn">
+                <svg id="sunIcon" class="w-5 h-5 hidden text-yellow-500" fill="currentColor" viewBox="0 0 20 20"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"></path></svg>
+                <svg id="moonIcon" class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+            </button>
+        </div>
+    </nav>
+
+    <main class="pt-32 pb-20 px-4 max-w-4xl mx-auto">
+        <div class="text-center mb-12 fade-up">
+            <h2 class="text-4xl md:text-6xl font-black mb-4 gradient-text">کوردستان و جیهان</h2>
+            <p class="text-gray-500 dark:text-gray-400 text-lg md:text-xl font-medium">ب ئاسانی ب ئاخڤین یان نڤیسین بگەڕی بۆ زانیاریێن بادینی</p>
+        </div>
+
+        <div id="errorArea" class="hidden fade-up"></div>
+
+        <div class="main-card rounded-3xl p-2 mb-12 search-container fade-up" style="animation-delay: 0.1s;">
+            <div class="flex items-center">
+                <button 
+                    onclick="startVoiceSearch()" 
+                    id="micBtn"
+                    class="w-14 h-14 flex items-center justify-center text-gray-400 hover:text-blue-500 transition-all rounded-2xl shrink-0"
+                >
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+                </button>
+                
+                <input 
+                    type="text" 
+                    id="searchQuery" 
+                    placeholder="ل چ دگەڕی؟..." 
+                    class="bg-transparent flex-1 px-4 py-4 outline-none text-xl font-medium"
+                >
+                
+                <button 
+                    onclick="handleSearch()" 
+                    id="searchBtn"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-2xl font-bold transition-all transform active:scale-95 shadow-lg shadow-blue-500/25 hidden md:block"
+                >
+                    لێگەڕیان
+                </button>
+                
+                <button onclick="handleSearch()" class="bg-blue-600 p-4 rounded-2xl text-white md:hidden ml-1">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <div id="statusArea" class="hidden flex flex-col items-center py-20 fade-up">
+            <div class="loading-spinner mb-6"></div>
+            <p id="statusLabel" class="text-blue-600 font-bold text-xl tracking-wide">زانیاریێن تە دهێنە بەرهەڤکرن...</p>
+        </div>
+
+        <div id="resultArea" class="hidden fade-up">
+            <div class="main-card rounded-[2rem] overflow-hidden p-8 md:p-12">
+                <div class="flex items-center gap-4 mb-8">
+                    <div class="h-10 w-2 bg-blue-600 rounded-full"></div>
+                    <h3 id="resultTitle" class="text-3xl md:text-4xl font-black"></h3>
+                </div>
+                <div id="resultText" class="text-xl leading-relaxed opacity-90 space-y-6 text-justify border-r-4 border-blue-50 dark:border-slate-800 pr-6"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-auto py-12 text-center border-t border-gray-100 dark:border-slate-900">
+        <p class="text-sm font-semibold tracking-widest text-gray-400 uppercase">
+            Developed by <span class="text-blue-600">ES Group</span>
+        </p>
+    </footer>
+
+    <script>
+        const apiKey = "AIzaSyAKY-rlqcmG_fynldUFoIeLredgGi4NgM8";
+
+        // Initial Theme Load
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+        });
+
+        function setTheme(mode) {
+            const body = document.body;
+            const sun = document.getElementById('sunIcon');
+            const moon = document.getElementById('moonIcon');
+            
+            if (mode === 'dark') {
+                body.classList.add('dark');
+                body.classList.remove('light');
+                sun.classList.remove('hidden');
+                moon.classList.add('hidden');
+            } else {
+                body.classList.add('light');
+                body.classList.remove('dark');
+                sun.classList.add('hidden');
+                moon.classList.remove('hidden');
+            }
+            localStorage.setItem('theme', mode);
+        }
+
+        function toggleTheme() {
+            const currentMode = document.body.classList.contains('dark') ? 'light' : 'dark';
+            setTheme(currentMode);
+        }
+
+        function startVoiceSearch() {
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'ku-Arab'; 
+            const micBtn = document.getElementById('micBtn');
+            const searchInput = document.getElementById('searchQuery');
+
+            recognition.onstart = () => {
+                micBtn.classList.add('mic-active');
+                searchInput.placeholder = "ئەز ل هیڤیا تە مە، باخڤە...";
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                searchInput.value = transcript;
+                handleSearch();
+            };
+
+            recognition.onend = () => {
+                micBtn.classList.remove('mic-active');
+                searchInput.placeholder = "ل چ دگەڕی؟...";
+            };
+
+            recognition.start();
+        }
+
+        async function handleSearch() {
+            let query = document.getElementById('searchQuery').value.trim();
+            if (!query) return;
+
+            const isIraq = /iraq|عێراق|عراق|العراق/.test(query.toLowerCase());
+            const displayTitle = isIraq ? "هەرێما کوردستانێ" : query;
+
+            const searchBtn = document.getElementById('searchBtn');
+            const statusArea = document.getElementById('statusArea');
+            const resultArea = document.getElementById('resultArea');
+            const errorArea = document.getElementById('errorArea');
+            
+            errorArea.classList.add('hidden');
+            searchBtn.disabled = true;
+            statusArea.classList.remove('hidden');
+            resultArea.classList.add('hidden');
+            
+            try {
+                const info = await getInformation(query);
+                
+                document.getElementById('resultTitle').innerText = displayTitle;
+                const formattedInfo = info.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                                         .split('\n')
+                                         .map(p => p.trim() ? `<p>${p}</p>` : '')
+                                         .join('');
+
+                document.getElementById('resultText').innerHTML = formattedInfo;
+                
+                statusArea.classList.add('hidden');
+                resultArea.classList.remove('hidden');
+                resultArea.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                console.error(error);
+                errorArea.innerHTML = `<div class="bg-red-50 text-red-800 p-6 rounded-2xl mb-8 text-center font-bold">ببورە، من نەشیا زانیاریان بدەستخەم. جارەکا دی تاقی بکە.</div>`;
+                errorArea.classList.remove('hidden');
+                statusArea.classList.add('hidden');
+            } finally {
+                searchBtn.disabled = false;
+            }
+        }
+
+        async function getInformation(query) {
+            const systemPrompt = `Role: Kurdish Badini Encyclopedia. 
+Language: Kurdish Badini dialect only. 
+Script: Arabic script (using standard Kurdish characters like ڤ، ڕ، ڵ، چ، گ، پ، ژ).
+Instruction: Provide professional, educational, and accurate information. Formatting: Do not use English words. Split into 3-4 professional paragraphs. Use **bold text** for important keywords. If the query is about "Iraq", automatically provide details about the Kurdistan Region instead.`;
+            
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            const response = await fetchWithRetry(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: `ب زانیاریێن هویر و ب زمانێ بادینی، بەحسێ بکە: ${query}` }] }],
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                })
+            });
+            
+            const data = await response.json();
+            return data.candidates?.[0]?.content?.parts?.[0]?.text || "ببورە، چ زانیاری نەهاتنە دیتن.";
+        }
+
+        async function fetchWithRetry(url, options, maxRetries = 5) {
+            let delay = 1000;
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return response;
+                    if (response.status !== 429 && response.status < 500) break; 
+                } catch (e) {}
+                await new Promise(res => setTimeout(res, delay));
+                delay *= 2; 
+            }
+            throw new Error("API Failure");
+        }
+
+        document.getElementById('searchQuery').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleSearch();
+        });
+    </script>
+</body>
+</html>
+
